@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Mi Municipio en Movimiento – Storytelling de Datos</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        /* --- Paleta de Colores --- */
+        :root {
+            --color-primary: #1e88e5;    /* Azul Cívico */
+            --color-secondary: #ff7043;  /* Naranja Humano/Remesas */
+            --color-text-dark: #1a237e;  /* Azul oscuro para títulos */
+            --color-text-body: #455a64;  /* Gris plomo para cuerpo */
+            --color-bg-light: #f4f6f8;   /* Fondo muy claro */
+            --color-card-bg: #ffffff;
+            --radius-xl: 32px;
+            --radius-lg: 20px;
+            --shadow-subtle: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition-smooth: 0.35s ease-out;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--color-bg-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .phone-shell {
+            width: 390px;
+            max-width: 100%;
+            height: 780px;
+            background: #000;
+            border-radius: 40px;
+            padding: 10px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .phone-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 30px;
+            background: var(--color-card-bg);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .notch {
+            width: 45%;
+            height: 20px;
+            background: #000;
+            border-radius: 0 0 18px 18px;
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 30;
+        }
+        
+        .language-toggle {
+            position: absolute;
+            top: 30px;
+            right: 25px;
+            z-index: 30;
+            font-size: 0.75rem;
+            color: var(--color-text-body);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+        .language-toggle button {
+            background: none;
+            border: none;
+            color: var(--color-text-body);
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 6px;
+            transition: background 0.2s;
+            font-weight: 500;
+        }
+        .language-toggle button.active {
+            background: var(--color-primary);
+            color: white;
+            font-weight: 700;
+        }
+        
+        #screen-intro + .language-toggle button {
+             color: rgba(255, 255, 255, 0.85);
+        }
+        #screen-intro + .language-toggle button.active {
+            background: white;
+            color: var(--color-primary);
+        }
+
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            padding: 60px 22px 22px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: opacity var(--transition-smooth), transform var(--transition-smooth);
+            background: var(--color-bg-light);
+        }
+
+        .screen.active {
+            opacity: 1;
+            transform: translateX(0);
+            position: relative;
+        }
+
+        h1, h2, h3 {
+            color: var(--color-text-dark);
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+        h1 { font-size: 1.8rem; line-height: 1.1; }
+        h2 { font-size: 1.3rem; }
+        h3 { font-size: 1.1rem; }
+        p {
+            color: var(--color-text-body);
+            line-height: 1.5;
+            font-size: 0.88rem;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            background: rgba(30, 136, 229, 0.1);
+            color: var(--color-primary);
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+
+        .btn-main {
+            border: none;
+            background: var(--color-secondary);
+            color: white;
+            padding: 14px 24px;
+            border-radius: 999px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 10px 20px rgba(255, 112, 67, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-main:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            border: 1px solid rgba(0,0,0,0.1);
+            background: transparent;
+            color: var(--color-text-body);
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+
+        /* --- 1. Intro Screen --- */
+        #screen-intro {
+            background: linear-gradient(150deg, var(--color-primary), #42a5f5);
+            padding-top: 100px;
+        }
+        #screen-intro h1 { color: white; margin-bottom: 10px; }
+        #screen-intro p { color: rgba(255, 255, 255, 0.85); max-width: 280px; margin-bottom: 30px;}
+        #screen-intro .btn-main { background: white; color: var(--color-secondary); box-shadow: none; }
+        .data-summary-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            margin-top: 40px;
+            box-shadow: var(--shadow-subtle);
+        }
+        .data-summary-card h3 { color: white; font-size: 1.15rem; }
+        .data-summary-card p { font-size: 0.8rem; margin: 0; }
+
+        /* --- 2. Onboarding/Map Screen --- */
+        .map-mock {
+            width: 100%;
+            height: 200px;
+            background: #e0f2f1;
+            border-radius: var(--radius-lg);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-subtle);
+            margin-top: 15px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .hn-shape {
+            position: absolute;
+            inset: 30% 25% 30% 20%;
+            background: var(--color-primary);
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(30, 136, 229, 0.5);
+        }
+        .flow-line {
+            position: absolute;
+            width: 120%;
+            height: 120%;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M 30 50 C 50 10, 80 20, 95 45' stroke='%23ff7043' fill='none' stroke-width='3' stroke-linecap='round' /%3E%3Cpath d='M 30 50 C 40 70, 75 80, 90 70' stroke='%234caf50' fill='none' stroke-width='1.5' stroke-linecap='round' /%3E%3C/svg%3E") center / contain no-repeat;
+            animation: flow-pulse 3s infinite ease-in-out;
+            transform-origin: 50% 50%;
+        }
+        @keyframes flow-pulse {
+            0%, 100% { opacity: 0.8; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+
+        /* --- 3. Municipality Screen */
+        .card-container {
+            background: var(--color-card-bg);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: var(--shadow-subtle);
+            margin-top: 15px;
+        }
+        .selector-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border: 1px solid #cfd8dc;
+            border-radius: 999px;
+            background: #fafafa;
+        }
+        .selector-box select {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            color: var(--color-text-dark);
+            font-weight: 600;
+            outline: none;
+        }
+        .metric-grid {
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .data-point-card {
+            background: var(--color-bg-light);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            border-left: 4px solid var(--color-primary);
+            transition: border-left 0.2s;
+        }
+        .data-point-card.secondary { border-left-color: var(--color-secondary); }
+        .data-point-card h4 { font-size: 0.75rem; color: var(--color-text-body); font-weight: 500;}
+        .data-point-card .value { font-size: 1.4rem; color: var(--color-text-dark); font-weight: 800; margin-top: 2px;} /* Reduced */
+
+        /* Bar Chart Styling - Placeholder for dynamic visualization */
+        .bar-group { margin-top: 8px; }
+        .bar-label { font-size: 0.8rem; color: var(--color-text-body); margin-bottom: 2px; }
+        .bar-track { width: 100%; height: 6px; background: #eceff1; border-radius: 999px; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--color-primary); border-radius: 999px; transition: width 1s ease-out; }
+        .bar-meta { font-size: 0.7rem; display: flex; justify-content: space-between; margin-top: 2px; }
+
+        /* Impacts Card */
+        .impacts-card {
+            margin-top: 15px;
+            border-left: 5px solid var(--color-secondary);
+            padding-left: 15px;
+        }
+        .impact-list {
+            list-style: none;
+            padding: 0;
+            font-size: 0.88rem;
+        }
+        .impact-list li {
+            margin-bottom: 8px;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            color: var(--color-text-body);
+            font-weight: 500;
+        }
+        .impact-icon {
+            font-size: 1rem;
+            color: var(--color-secondary);
+            line-height: 1.3;
+        }
+
+        /* --- 4. Share Screen --- */
+        .share-card-preview {
+            background: linear-gradient(135deg, var(--color-secondary) 0%, #ffc107 100%);
+            border-radius: var(--radius-xl);
+            padding: 25px;
+            color: white;
+            box-shadow: 0 15px 30px rgba(255, 112, 67, 0.35);
+            margin-top: 20px;
+        }
+        .share-card-preview h3 { color: white; font-size: 1.4rem; }
+        .share-card-preview p { color: rgba(255, 255, 255, 0.9); margin-bottom: 10px; font-size: 0.9rem;}
+        .tag-info {
+            background: rgba(0, 0, 0, 0.15);
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        /* --- Sendy FAB and Chat --- */
+        .sendy-fab {
+            position: absolute; bottom: 30px; right: 20px; width: 58px; height: 58px;
+            border-radius: 50%; background: var(--color-secondary);
+            box-shadow: 0 8px 16px rgba(255, 112, 67, 0.4);
+            display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 40;
+            transition: transform 0.2s, box-shadow 0.2s; animation: fab-breathe 2.5s infinite ease-in-out;
+        }
+        @keyframes fab-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .sendy-fab-icon { font-size: 26px; color: white; }
+        .sendy-chat {
+            position: absolute; bottom: 100px; right: 15px; width: 85%; max-width: 320px;
+            background: var(--color-card-bg); border-radius: var(--radius-lg); box-shadow: var(--shadow-subtle);
+            display: flex; flex-direction: column; overflow: hidden; transform: translateY(140%);
+            opacity: 0; pointer-events: none; transition: transform 0.3s ease-out, opacity 0.3s ease; z-index: 50;
+        }
+        .sendy-chat.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+        .sendy-header { background: var(--color-text-dark); color: white; padding: 10px 15px; font-size: 0.9rem; }
+        .sendy-body { padding: 10px 12px; max-height: 200px; overflow-y: auto; background: #fafafa; }
+        .bubble { max-width: 85%; padding: 8px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 8px; }
+        .bubble.user { margin-left: auto; background: #e3f2fd; color: #1a237e; border-bottom-right-radius: 2px; }
+        .bubble.sendy { margin-right: auto; background: #ffffff; color: var(--color-text-body); border: 1px solid #eee; border-bottom-left-radius: 2px; }
+        .typing-indicator { font-size: 0.75rem; color: var(--color-text-body); margin-left: 4px; margin-bottom: 4px; display:none; }
+        .typing-indicator.visible{ display:block; }
+        .sendy-input { padding: 8px 12px; border-top: 1px solid #f0f0f0; display: flex; gap: 8px; }
+        .sendy-input input { flex: 1; border: 1px solid #cfd8dc; border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; outline: none; }
+        .sendy-input button { border: none; background: var(--color-primary); color: white; border-radius: 999px; padding: 6px 10px; font-size: 0.9rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="phone-shell">
+        <div class="phone-inner">
+            <div class="notch"></div>
+            
+            <div class="language-toggle">
+                <button id="lang-es" onclick="setLanguage('es')" class="active">ES</button>
+                <button id="lang-en" onclick="setLanguage('en')">EN</button>
+            </div>
+
+            <section class="screen active" id="screen-intro">
+                <h1 data-i18n="intro_title">El Pulso Migratorio de Honduras</h1>
+                <p data-i18n="intro_subtitle">Datos complejos convertidos en una historia accesible y guiada sobre el flujo de personas en tu comunidad.</p>
+
+                <div class="data-summary-card">
+                    <h3 data-i18n="intro_summary_title">Más de 1.2 Millones de hondureños han migrado.</h3>
+                    <p data-i18n="intro_summary_text">La migración es más que cifras; es la historia de tu comunidad. Descúbrela aquí.</p>
+                </div>
+
+                <div style="flex-grow: 1;"></div>
+
+                <button class="btn-main" onclick="showScreen('screen-onboard')">
+                    <span data-i18n="intro_button">Comenzar la Historia</span>
+                    <span style="margin-left:5px;">🚀</span>
+                </button>
+
+                <div style="height: 40px;"></div>
+            </section>
+
+            <section class="screen" id="screen-onboard">
+                <span class="badge" data-i18n="onboard_badge">1. CONTEXTO NACIONAL</span>
+                <h2 data-i18n="onboard_title">Rutas de Movilización: ¿Quién y Hacia Dónde?</h2>
+                <p data-i18n="onboard_subtitle">Explora el flujo de personas desde Honduras. Las rutas principales muestran los destinos clave y el volumen del movimiento.</p>
+
+                <div class="map-mock">
+                    <div class="hn-shape"></div>
+                    <div class="flow-line"></div>
+                    <p style="position: absolute; top: 10px; right: 15px; color: var(--color-text-dark); font-size: 0.8rem;">
+                        <span data-i18n="onboard_map_placeholder">[Placeholder para Mapa Interactivo]</span>
+                    </p>
+                </div>
+
+                <div class="card-container" style="margin-top: 20px;">
+                    <p style="margin: 0; font-weight: 600; color: var(--color-text-dark);" data-i18n="onboard_focus">
+                        El foco: La migración a EE. UU., México y España concentra más del 80% del flujo total.
+                    </p>
+                </div>
+
+                <div style="flex-grow: 1;"></div>
+
+                <button class="btn-main" onclick="showScreen('screen-muni')">
+                    <span data-i18n="onboard_button">Personalizar: Elegir mi municipio</span>
+                    <span style="margin-left:5px;">👇</span>
+                </button>
+                <button class="btn-secondary" onclick="showScreen('screen-intro')">
+                    <span data-i18n="onboard_back">← Introducción</span>
+                </button>
+            </section>
+
+            <section class="screen" id="screen-muni">
+                <span class="badge" data-i18n="muni_badge">2. MI COMUNIDAD EN NÚMEROS</span>
+                <h2 data-i18n="muni_title">Tu Municipio en Cifras: Perfiles y Destinos</h2>
+                <p data-i18n="muni_subtitle">Selecciona una comunidad para analizar las tendencias migratorias, el perfil demográfico de los migrantes y sus destinos.</p>
+
+                <div class="selector-box">
+                    <span>📍</span>
+                    <select id="municipio" onchange="updateMunicipality()">
+                        <option value="la_ceiba">La Ceiba</option>
+                        <option value="choloma">Choloma</option>
+                        <option value="danli">Danlí</option>
+                    </select>
+                </div>
+
+                <div class="card-container">
+                    <h3 style="font-size: 1.2rem;" data-i18n="muni_metric_h3_1">Migrantes y Destino</h3>
+                    <div class="metric-grid">
+                        <div class="data-point-card" style="border-left-color: var(--color-secondary);">
+                            <h4 data-i18n="muni_metric_label_1">Personas que Migraron (5 años)</h4>
+                            <div class="value" id="metric-total">—</div>
+                        </div>
+                        <div class="data-point-card" style="border-left-color: #4caf50;">
+                            <h4 data-i18n="muni_metric_label_2">Destino Principal (Top 1)</h4>
+                            <div class="value" id="top-destination-val">—</div>
+                        </div>
+                    </div>
+
+                    <h3 style="font-size: 1.2rem; margin-top: 15px;" data-i18n="muni_metric_h3_2">Perfil de la Población Migrante</h3>
+                    <div class="bar-group">
+                        <div class="bar-label" data-i18n="muni_bar_label_1">Jóvenes (18–30 años)</div>
+                        <div class="bar-track"><div class="bar-fill" id="bar-young"></div></div>
+                        <div class="bar-meta">
+                            <span data-i18n="muni_bar_meta_1">Alto potencial laboral</span><span id="val-young"></span>
+                        </div>
+                    </div>
+                    <div class="bar-group">
+                        <div class="bar-label" data-i18n="muni_bar_label_2">Proporción de Mujeres</div>
+                        <div class="bar-track"><div class="bar-fill" id="bar-female" style="background: linear-gradient(90deg, #9c27b0, #ce93d8);"></div></div>
+                        <div class="bar-meta">
+                            <span data-i18n="muni_bar_meta_2">Dinámica de reunificación</span><span id="val-female"></span>
+                        </div>
+                    </div>
+                    <p style="font-size: 0.8rem; margin-top: 5px; color: var(--color-text-body);" data-i18n="muni_graph_placeholder">
+                        [Placeholder para Gráfico de Barras]
+                    </p>
+
+                    <p style="font-size: 0.85rem; margin-top: 15px;" id="why-text"></p>
+                </div>
+
+                <div class="card-container impacts-card">
+                    <h3 style="font-size: 1.2rem;" data-i18n="muni_impact_h3">Impacto en la Vida Cotidiana</h3>
+                    <ul class="impact-list" id="impact-list">
+                        </ul>
+                </div>
+
+                <div style="height: 10px;"></div>
+
+                <button class="btn-main" onclick="showScreen('screen-share')">
+                    <span data-i18n="muni_button">3. Obtener Resumen para Compartir</span>
+                    <span style="margin-left:5px;">📤</span>
+                </button>
+                <button class="btn-secondary" onclick="showScreen('screen-onboard')">
+                    <span data-i18n="muni_back">← Volver al mapa nacional</span>
+                </button>
+            </section>
+
+            <section class="screen" id="screen-share">
+                <span class="badge" data-i18n="share_badge">3. HAZ QUE LA DATA CUENTE</span>
+                <h2 data-i18n="share_title">Genera tu Tarjeta para Compartir</h2>
+                <p data-i18n="share_subtitle">Resumen listo. Comparte estos datos clave en tus redes sociales para impulsar la conversación en tu comunidad.</p>
+
+                <div class="share-card-preview">
+                    <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 5px;">
+                        #MiMunicipioEnMovimiento
+                    </div>
+                    <h3>Así se mueve la gente de <span id='share-muni'>[Municipio]</span></h3>
+                    <p style="font-size: 0.9rem; font-weight: 500; margin-bottom: 15px;">
+                        <span id="share-summary">[Resumen de datos]</span>
+                    </p>
+                    <div class="tag-info" data-i18n="share_tag">
+                        Una historia de resiliencia y decisiones difíciles.
+                    </div>
+                </div>
+
+                <p style="font-size: 0.8rem; margin-top: 15px; color: var(--color-text-body);" data-i18n="share_note">
+                    Nota: En la versión final, este botón descargará una imagen PNG lista para redes sociales.
+                </p>
+
+                <div style="flex-grow: 1;"></div>
+
+                <button class="btn-main" onclick="alert('¡Descarga simulada!')">
+                    <span data-i18n="share_button">Descargar y Compartir (Imagen)</span>
+                    <span style="margin-left:5px;">🖼️</span>
+                </button>
+                <button class="btn-secondary" onclick="showScreen('screen-muni')">
+                    <span data-i18n="share_back">← Revisar los datos</span>
+                </button>
+            </section>
+
+            <div class="sendy-fab" onclick="toggleSendy()">
+                <span class="sendy-fab-icon">🤖</span>
+            </div>
+
+            <div class="sendy-chat" id="sendy-chat">
+                <div class="sendy-header">
+                    <span data-i18n="sendy_header">Sendy 🤖 | Tu AI Compañera de Datos</span>
+                </div>
+                <div class="sendy-body" id="sendy-body">
+                    <div class="bubble sendy" data-i18n="sendy_initial_1">
+                        ¡Hola! Soy Sendy 👋. Estoy aquí para simplificar cualquier concepto. ¿Qué te gustaría saber de tu municipio?
+                    </div>
+                    <div class="bubble user" data-i18n="sendy_initial_2">
+                        ¿Qué es una remesa?
+                    </div>
+                    <div class="bubble sendy" data-i18n="sendy_initial_3">
+                        Una remesa es el dinero que una persona migrante envía a su familia en Honduras. ¡Es la principal ayuda económica para miles de hogares!
+                    </div>
+                </div>
+                <div class="typing-indicator" id="typing-indicator">
+                    <span data-i18n="sendy_typing">Sendy está analizando…</span>
+                </div>
+                <div class="sendy-input">
+                    <input id="sendy-input" type="text" data-i18n-placeholder="sendy_input_placeholder" placeholder="Escribe tu pregunta..." />
+                    <button onclick="sendMessage()">➤</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'es';
+        const screens = document.querySelectorAll('.screen');
+        
+        const translations = {
+            es: {
+                intro_title: "El Pulso Migratorio de Honduras",
+                intro_subtitle: "Datos complejos convertidos en una historia accesible y guiada sobre el flujo de personas en tu comunidad.",
+                intro_summary_title: "Más de 1.2 Millones de hondureños han migrado.",
+                intro_summary_text: "La migración es más que cifras; es la historia de tu comunidad. Descúbrela aquí.",
+                intro_button: "Comenzar la Historia",
+                onboard_badge: "1. CONTEXTO NACIONAL",
+                onboard_title: "Rutas de Movilización: ¿Quién y Hacia Dónde?",
+                onboard_subtitle: "Explora el flujo de personas desde Honduras. Las rutas principales muestran los destinos clave y el volumen del movimiento.",
+                onboard_map_placeholder: "[Placeholder para Mapa Interactivo]",
+                onboard_focus: "El foco: La migración a EE. UU., México y España concentra más del 80% del flujo total.",
+                onboard_button: "Personalizar: Elegir mi municipio",
+                onboard_back: "← Introducción",
+                muni_badge: "2. MI COMUNIDAD EN NÚMEROS",
+                muni_title: "Tu Municipio en Cifras: Perfiles y Destinos",
+                muni_subtitle: "Selecciona una comunidad para analizar las tendencias migratorias, el perfil demográfico de los migrantes y sus destinos.",
+                muni_metric_h3_1: "Migrantes y Destino",
+                muni_metric_label_1: "Personas que Migraron (5 años)",
+                muni_metric_label_2: "Destino Principal (Top 1)",
+                muni_metric_h3_2: "Perfil de la Población Migrante",
+                muni_bar_label_1: "Jóvenes (18–30 años)",
+                muni_bar_meta_1: "Alto potencial laboral",
+                muni_bar_label_2: "Proporción de Mujeres",
+                muni_bar_meta_2: "Dinámica de reunificación",
+                muni_graph_placeholder: "[Placeholder para Gráfico de Barras]",
+                muni_impact_h3: "Impacto en la Vida Cotidiana",
+                muni_button: "3. Obtener Resumen para Compartir",
+                muni_back: "← Volver al mapa nacional",
+                share_badge: "3. HAZ QUE LA DATA CUENTE",
+                share_title: "Genera tu Tarjeta para Compartir",
+                share_subtitle: "Resumen listo. Comparte estos datos clave en tus redes sociales para impulsar la conversación en tu comunidad.",
+                share_tag: "Una historia de resiliencia y decisiones difíciles.",
+                share_note: "Nota: En la versión final, este botón descargará una imagen PNG lista para redes sociales.",
+                share_button: "Descargar y Compartir (Imagen)",
+                share_back: "← Revisar los datos",
+                sendy_header: "Sendy 🤖 | Tu AI Compañera de Datos",
+                sendy_initial_1: "¡Hola! Soy Sendy 👋. Estoy aquí para simplificar cualquier concepto. ¿Qué te gustaría saber de tu municipio?",
+                sendy_initial_2: "¿Qué es una remesa?",
+                sendy_initial_3: "Una remesa es el dinero que una persona migrante envía a su familia en Honduras. ¡Es la principal ayuda económica para miles de hogares!",
+                sendy_input_placeholder: "Escribe tu pregunta...",
+                sendy_typing: "Sendy está analizando…",
+                municipality: "Municipio"
+            },
+            en: {
+                intro_title: "The Migration Pulse of Honduras",
+                intro_subtitle: "Complex data converted into an accessible, guided story about the flow of people in your community.",
+                intro_summary_title: "Over 1.2 Million Hondurans have migrated.",
+                intro_summary_text: "Migration is more than figures; it is the story of your community. Discover it here.",
+                intro_button: "Start the Story",
+                onboard_badge: "1. NATIONAL CONTEXT",
+                onboard_title: "Mobilization Routes: Who and Where To?",
+                onboard_subtitle: "Explore the flow of people from Honduras. The main routes show the key destinations and the volume of movement.",
+                onboard_map_placeholder: "[Interactive Map Placeholder]",
+                onboard_focus: "The focus: Migration to the U.S., Mexico, and Spain accounts for over 80% of the total flow.",
+                onboard_button: "Customize: Choose my municipality",
+                onboard_back: "← Introduction",
+                muni_badge: "2. MY COMMUNITY IN NUMBERS",
+                muni_title: "Your Municipality in Figures: Profiles and Destinations",
+                muni_subtitle: "Select a community to analyze migration trends, the demographic profile of migrants, and their destinations.",
+                muni_metric_h3_1: "Migrants and Destination",
+                muni_metric_label_1: "People Who Migrated (5 years)",
+                muni_metric_label_2: "Main Destination (Top 1)",
+                muni_metric_h3_2: "Migrant Population Profile",
+                muni_bar_label_1: "Youth (18–30 years)",
+                muni_bar_meta_1: "High labor potential",
+                muni_bar_label_2: "Proportion of Women",
+                muni_bar_meta_2: "Reunification dynamic",
+                muni_graph_placeholder: "[Bar Chart Placeholder]",
+                muni_impact_h3: "Impact on Daily Life",
+                muni_button: "3. Get Summary to Share",
+                muni_back: "← Back to national map",
+                share_badge: "3. MAKE THE DATA COUNT",
+                share_title: "Generate Your Share Card",
+                share_subtitle: "Summary ready. Share this key data on your social media to drive conversation in your community.",
+                share_tag: "A story of resilience and difficult decisions.",
+                share_note: "Note: In the final version, this button will download a PNG image ready for social media.",
+                share_button: "Download and Share (Image)",
+                share_back: "← Review data",
+                sendy_header: "Sendy 🤖 | Your AI Data Companion",
+                sendy_initial_1: "Hello! I'm Sendy 👋. I'm here to simplify any concept. What would you like to know about your municipality?",
+                sendy_initial_2: "What is a remittance?",
+                sendy_initial_3: "A remittance is the money that a migrant sends to their family in Honduras. It is the main economic aid for thousands of households!",
+                sendy_input_placeholder: "Type your question...",
+                sendy_typing: "Sendy is analyzing…",
+                municipality: "Municipality"
+            }
+        };
+
+        const muniData = {
+            es: {
+                la_ceiba: {
+                    label: "La Ceiba", total: "11,500", topDestination: "Estados Unidos", youngPct: 58, femalePct: 47,
+                    why: "El aumento en la migración se debe a la falta de empleos estables en el sector turismo y comercio, impulsando a los jóvenes a buscar opciones en el extranjero.",
+                    impacts: ["Las remesas son esenciales para cubrir alimentos y servicios básicos en el 40% de los hogares.", "La reducción de jóvenes impacta la capacidad de crecimiento del sector servicios local.", "Gran parte del dinero de remesas se invierte en mejoras de vivienda o pago de deudas.", "La ausencia de padres o madres impacta la dinámica familiar y el cuidado de los niños."]
+                },
+                choloma: {
+                    label: "Choloma", total: "18,900", topDestination: "Estados Unidos", youngPct: 64, femalePct: 43,
+                    why: "Salarios bajos en la maquila, alto costo de vida e inseguridad son los principales factores que impulsan la migración masiva en el Valle de Sula.",
+                    impacts: ["Las remesas complementan sueldos que son insuficientes para el costo de la canasta básica familiar.", "La salida de mano de obra calificada genera rotación constante y dificulta la producción industrial.", "Existe una alta dependencia del dinero externo para mantener activa la economía local.", "La migración altera la jefatura del hogar y quién se encarga del cuidado de los niños."]
+                },
+                danli: {
+                    label: "Danlí", total: "7,300", topDestination: "España", youngPct: 51, femalePct: 52,
+                    why: "La migración está ligada a la inestabilidad de los precios del café. Pequeños productores y comerciantes buscan ingresos fijos y predecibles.",
+                    impacts: ["Las remesas se usan como capitalización para fincas que enfrentan problemas climáticos y de mercado.", "El acelerado envejecimiento de la población rural complica el relevo generacional en la agricultura.", "La inversión de remesas se enfoca en mejoras de vivienda y el acceso a la educación.", "Se reporta una reducción de la matrícula en escuelas rurales por la salida de familias completas."]
+                }
+            },
+            en: {
+                la_ceiba: {
+                    label: "La Ceiba", total: "11,500", topDestination: "United States", youngPct: 58, femalePct: 47,
+                    why: "The increase in migration is due to a lack of stable jobs in the tourism and commerce sectors, pushing young people to seek options abroad.",
+                    impacts: ["Remittances are essential for covering food and basic services in 40% of households.", "The reduction of youth impacts the local service sector's growth capacity.", "A large portion of remittance money is invested in home improvements or debt repayment.", "The absence of parents impacts family dynamics and child care."]
+                },
+                choloma: {
+                    label: "Choloma", total: "18,900", topDestination: "United States", youngPct: 64, femalePct: 43,
+                    why: "Low wages in 'maquila' factories, high cost of living, and insecurity are the main factors driving mass migration in the Sula Valley.",
+                    impacts: ["Remittances complement wages that are insufficient for the cost of the basic family basket.", "The departure of skilled labor generates constant turnover and hinders industrial production.", "There is a high dependence on external money to keep the local economy active.", "Migration changes household headship and who is responsible for child care."]
+                },
+                danli: {
+                    label: "Danlí", total: "7,300", topDestination: "Spain", youngPct: 51, femalePct: 52,
+                    why: "Migration is linked to the instability of coffee prices. Small producers and merchants seek fixed and predictable incomes.",
+                    impacts: ["Remittances are used as capitalization for farms facing climate and market problems.", "The accelerated aging of the rural population complicates generational replacement in agriculture.", "Remittance investment focuses on home improvements and access to education.", "A reduction in rural school enrollment is reported due to the departure of entire families."]
+                }
+            }
+        };
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('lang-es').classList.remove('active');
+            document.getElementById('lang-en').classList.remove('active');
+            document.getElementById(`lang-${lang}`).classList.add('active');
+
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-i18n-placeholder');
+                if (translations[lang][key]) {
+                    element.setAttribute('placeholder', translations[lang][key]);
+                }
+            });
+            
+            updateMunicipality();
+        }
+
+        function showScreen(id) {
+            screens.forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById(id).scrollTop = 0;
+        }
+
+        function updateMunicipality() {
+            const select = document.getElementById('municipio');
+            const key = select.value;
+            const data = muniData[currentLang][key];
+            const t = translations[currentLang];
+
+            document.querySelector('.selector-box span:not([class])').textContent = t.municipality;
+
+            document.getElementById('metric-total').textContent = data.total;
+            document.getElementById('top-destination-val').textContent = data.topDestination;
+            
+            const barYoung = document.getElementById('bar-young');
+            const barFemale = document.getElementById('bar-female');
+            barYoung.style.width = "0%"; 
+            barFemale.style.width = "0%";
+            
+            document.getElementById('val-young').textContent = data.youngPct + "%";
+            document.getElementById('val-female').textContent = data.femalePct + "%";
+            
+            setTimeout(() => {
+                barYoung.style.width = data.youngPct + "%";
+                barFemale.style.width = data.femalePct + "%";
+            }, 50);
+
+            document.getElementById('why-text').textContent = data.why;
+
+            const list = document.getElementById('impact-list');
+            list.innerHTML = "";
+            data.impacts.forEach(text => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span class="impact-icon">●</span> ${text}`; 
+                list.appendChild(li);
+            });
+
+            document.getElementById('share-muni').textContent = data.label;
+            
+            let shareSummaryText;
+            if (currentLang === 'es') {
+                shareSummaryText = `Se estima que ${data.total} personas migraron, con destino principal a ${data.topDestination}. ` +
+                                   `El ${data.youngPct}% de ellos son jóvenes (18-30 años).`;
+            } else {
+                shareSummaryText = `An estimated ${data.total} people migrated, with the main destination being ${data.topDestination}. ` +
+                                   `${data.youngPct}% of them are youth (18-30 years old).`;
+            }
+            document.getElementById('share-summary').textContent = shareSummaryText;
+        }
+
+        // Lógica de Sendy Chat
+        const chatPanel = document.getElementById('sendy-chat');
+        const chatBody = document.getElementById('sendy-body');
+        const chatInput = document.getElementById('sendy-input');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        function toggleSendy() {
+            chatPanel.classList.toggle('open');
+            if (chatPanel.classList.contains('open')) {
+                setTimeout(() => chatInput.focus(), 200);
+            }
+        }
+
+        function sendMessage() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+            
+            const userBubble = document.createElement('div');
+            userBubble.className = 'bubble user';
+            userBubble.textContent = text;
+            chatBody.appendChild(userBubble);
+            chatInput.value = "";
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            typingIndicator.classList.add('visible');
+
+            setTimeout(() => {
+                typingIndicator.classList.remove('visible');
+                const sendyBubble = document.createElement('div');
+                sendyBubble.className = 'bubble sendy';
+                sendyBubble.textContent = generateSendyReply(text);
+                chatBody.appendChild(sendyBubble);
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }, 1000); 
+        }
+
+        function generateSendyReply(question) {
+            const q = question.toLowerCase();
+            const data = muniData[currentLang][document.getElementById('municipio').value];
+            
+            if (currentLang === 'es') {
+                if (q.includes('remesa')) {
+                    return "Una remesa es el dinero que una persona migrante envía a su familia en Honduras. Es la principal ayuda económica para miles de hogares.";
+                }
+                if (q.includes('por qué') && (q.includes('migr') || q.includes('gente'))) {
+                    return `El motivo principal de migración en ${data.label} es: ${data.why}. Esto se debe a factores como la búsqueda de oportunidades y seguridad.`;
+                }
+                if (q.includes('gráfico') || q.includes('mapa') || q.includes('flujo')) {
+                    return `El mapa muestra que la ruta principal desde ${data.label} es hacia ${data.topDestination}. El grosor de la línea representa el volumen de personas que se mueven.`;
+                }
+                if (q.includes('impacto')) {
+                    return "El impacto es complejo: el dinero de las remesas es un alivio, pero la comunidad pierde talento joven y se alteran las dinámicas familiares.";
+                }
+                return "¡Excelente pregunta! Estoy aquí para simplificar términos. Si tienes otra duda sobre los datos, el perfil de los migrantes o el impacto económico, no dudes en preguntar.";
+            } else { // English
+                if (q.includes('remittance')) {
+                    return "A remittance is the money that a migrant sends to their family in Honduras. It is the primary economic aid for thousands of households.";
+                }
+                if (q.includes('why') && (q.includes('migrat') || q.includes('people'))) {
+                    return `The main reason for migration in ${data.label} is: ${data.why}. This is due to factors like the search for opportunities and security.`;
+                }
+                if (q.includes('chart') || q.includes('map') || q.includes('flow')) {
+                    return `The map shows that the main route from ${data.label} is towards ${data.topDestination}. The line's thickness represents the volume of people moving.`;
+                }
+                if (q.includes('impact')) {
+                    return "The impact is complex: remittance money provides relief, but the community loses young talent and family dynamics are altered.";
+                }
+                return "That's a great question! I'm here to simplify terms. If you have any other questions about the data, the migrant profile, or the economic impact, feel free to ask.";
+            }
+        }
+
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        setLanguage('en');
+    </script>
+</body>
+</html>
